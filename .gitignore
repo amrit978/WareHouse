@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Node dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+
+# Python cache & databases
+__pycache__/
+*.py[cod]
+*$py.class
+db.sqlite3
+db.sqlite3-journal
+*.log
+
+# Test reports & artifacts
+playwright-report/
+playwright-report.json
+test-results/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+api.log
+api_err.log
+ui.log
+ui_err.log
