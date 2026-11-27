@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+playwright-report
+playwright-report.json
+test-results
+.DS_Store
