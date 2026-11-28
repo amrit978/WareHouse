@@ -16,13 +16,13 @@ class Command(BaseCommand):
 
         # 1. Demo User Credentials (from environment or reproducible defaults)
         admin_username = os.environ.get('EVAL_ADMIN_USERNAME') or 'demo_admin'
-        admin_password = os.environ.get('EVAL_ADMIN_PASSWORD') or 'AdminDemo@Pass2026!'
+        admin_password = os.environ.get('EVAL_ADMIN_PASSWORD') or 'Admin@123'
 
         auditor_username = os.environ.get('EVAL_AUDITOR_USERNAME') or 'demo_auditor'
-        auditor_password = os.environ.get('EVAL_AUDITOR_PASSWORD') or 'AuditorDemo@Pass2026!'
+        auditor_password = os.environ.get('EVAL_AUDITOR_PASSWORD') or '12345678'
 
         technician_username = os.environ.get('EVAL_TECHNICIAN_USERNAME') or 'demo_technician'
-        technician_password = os.environ.get('EVAL_TECHNICIAN_PASSWORD') or 'TechnicianDemo@Pass2026!'
+        technician_password = os.environ.get('EVAL_TECHNICIAN_PASSWORD') or '12345678'
 
         with transaction.atomic():
             # Setup Admin User

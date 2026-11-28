@@ -33,11 +33,11 @@ The API manages warehouse operations, state persistence, shuttle status, histori
 | `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost,testserver` | Comma-separated allowed hostnames |
 | `CORS_ALLOWED_ORIGINS` | `*` (or `{ui_url}`) | Comma-separated allowed origin URLs |
 | `EVAL_ADMIN_USERNAME` | `demo_admin` | Evaluator admin username for `seed_demo` |
-| `EVAL_ADMIN_PASSWORD` | `AdminDemo@Pass2026!` | Evaluator admin password for `seed_demo` |
+| `EVAL_ADMIN_PASSWORD` | `Admin@123` | Evaluator admin password for `seed_demo` |
 | `EVAL_AUDITOR_USERNAME` | `demo_auditor` | Evaluator auditor username for `seed_demo` |
-| `EVAL_AUDITOR_PASSWORD` | `AuditorDemo@Pass2026!` | Evaluator auditor password for `seed_demo` |
+| `EVAL_AUDITOR_PASSWORD` | `12345678` | Evaluator auditor password for `seed_demo` |
 | `EVAL_TECHNICIAN_USERNAME` | `demo_technician` | Evaluator technician username for `seed_demo` |
-| `EVAL_TECHNICIAN_PASSWORD` | `TechnicianDemo@Pass2026!` | Evaluator technician password for `seed_demo` |
+| `EVAL_TECHNICIAN_PASSWORD` | `12345678` | Evaluator technician password for `seed_demo` |
 
 ---
 

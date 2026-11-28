@@ -80,20 +80,6 @@ const UnauthenticatedLanding: React.FC<{ locations: LocationSlot[] }> = ({ locat
     }
   };
 
-  const fillDemoAccount = (role: 'admin' | 'auditor' | 'technician') => {
-    setError('');
-    if (role === 'admin') {
-      setUsername('demo_admin');
-      setPassword('AdminDemo@Pass2026!');
-    } else if (role === 'auditor') {
-      setUsername('demo_auditor');
-      setPassword('AuditorDemo@Pass2026!');
-    } else {
-      setUsername('demo_technician');
-      setPassword('TechnicianDemo@Pass2026!');
-    }
-  };
-
   return (
     <div className="space-y-16 py-6 sm:py-10 max-w-7xl mx-auto">
       {/* 2-Column Hero & Sign In Section */}
@@ -190,44 +176,6 @@ const UnauthenticatedLanding: React.FC<{ locations: LocationSlot[] }> = ({ locat
               <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </button>
           </form>
-
-          {/* Quick Demo Credentials */}
-          <div className="pt-3 border-t border-[#1F1F1F] space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-[#666666] font-mono">
-              <span className="flex items-center space-x-1">
-                <Zap className="w-3 h-3 text-[#AAAAAA]" />
-                <span>Quick Demo Autofill:</span>
-              </span>
-              <span>Shortcuts</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemoAccount('technician')}
-                className="py-1.5 px-2 rounded-md bg-[#161616] hover:bg-[#222222] border border-[#262626] text-[#CCCCCC] text-[11px] font-mono transition-colors text-center"
-                data-testid="btn-fill-technician"
-              >
-                Technician
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemoAccount('auditor')}
-                className="py-1.5 px-2 rounded-md bg-[#161616] hover:bg-[#222222] border border-[#262626] text-[#CCCCCC] text-[11px] font-mono transition-colors text-center"
-                data-testid="btn-fill-auditor"
-              >
-                Auditor
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemoAccount('admin')}
-                className="py-1.5 px-2 rounded-md bg-[#161616] hover:bg-[#222222] border border-[#262626] text-[#CCCCCC] text-[11px] font-mono transition-colors text-center"
-                data-testid="btn-fill-admin"
-              >
-                Admin
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 

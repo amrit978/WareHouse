@@ -2,13 +2,13 @@ import { test, expect } from '@playwright/test';
 
 // Read demo credentials from environment variables as required by evaluation runner
 const adminUser = process.env.EVAL_ADMIN_USERNAME || 'demo_admin';
-const adminPass = process.env.EVAL_ADMIN_PASSWORD || 'AdminDemo@Pass2026!';
+const adminPass = process.env.EVAL_ADMIN_PASSWORD || 'Admin@123';
 
 const auditorUser = process.env.EVAL_AUDITOR_USERNAME || 'demo_auditor';
-const auditorPass = process.env.EVAL_AUDITOR_PASSWORD || 'AuditorDemo@Pass2026!';
+const auditorPass = process.env.EVAL_AUDITOR_PASSWORD || '12345678';
 
 const technicianUser = process.env.EVAL_TECHNICIAN_USERNAME || 'demo_technician';
-const technicianPass = process.env.EVAL_TECHNICIAN_PASSWORD || 'TechnicianDemo@Pass2026!';
+const technicianPass = process.env.EVAL_TECHNICIAN_PASSWORD || '12345678';
 
 test.describe('Warehouse Management System — E2E Verification Suite', () => {
 
