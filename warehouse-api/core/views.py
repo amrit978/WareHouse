@@ -5,6 +5,7 @@ from rest_framework import status, views, viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authtoken.models import Token
+from rest_framework.throttling import ScopedRateThrottle
 
 from core.models import (
     User, Location, Pallet, Shuttle,
@@ -26,6 +27,7 @@ from core.serializers import (
     PalletSerializer,
     LoadPalletSerializer,
     UnloadPalletSerializer,
+    TransferPalletSerializer,
     ShuttleSerializer,
     DailyOccupancyHistorySerializer,
     WarehouseAuditLogSerializer
@@ -51,8 +53,11 @@ class LoginView(views.APIView):
     """
     Token-based authentication login view.
     Accepts { username, password } and returns auth token + user profile.
+    Protected with rate limiting to prevent brute-force attacks.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
 
     def post(self, request):
         username = request.data.get('username', '').strip()
@@ -283,6 +288,103 @@ class UnloadPalletView(views.APIView):
         return Response({
             "message": f"Pallet {pallet_number} successfully unloaded from {location_code}.",
             "location": LocationSerializer(location).data
+        }, status=status.HTTP_200_OK)
+
+
+class TransferPalletView(views.APIView):
+    """
+    Relocates / replaces a pallet from one storage location to another empty storage location.
+    Exclusive administrative action.
+    Uses pessimistic row locking and atomic transactions to prevent double booking.
+    """
+    permission_classes = [IsAdminUserRole]
+
+    def post(self, request):
+        serializer = TransferPalletSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        data = serializer.validated_data
+        pallet_num = data.get('pallet_number')
+        pallet_id = data.get('pallet_id')
+        target_code = data['target_location']
+
+        with transaction.atomic():
+            # 1. Locate the active pallet
+            query = {'status': PalletStatus.STORED}
+            if pallet_id:
+                query['id'] = pallet_id
+            else:
+                query['pallet_number'] = pallet_num
+
+            try:
+                pallet = Pallet.objects.select_for_update().select_related('location').get(**query)
+            except Pallet.DoesNotExist:
+                return Response(
+                    {"error": "No actively stored pallet found with the specified identifier."},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            source_location = pallet.location
+            if not source_location:
+                return Response(
+                    {"error": "Pallet is not currently associated with a storage location."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            if source_location.code == target_code:
+                return Response(
+                    {"error": f"Target location '{target_code}' is the same as the pallet's current location."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # 2. Lock the target location
+            try:
+                target_location = Location.objects.select_for_update().get(code=target_code)
+            except Location.DoesNotExist:
+                return Response(
+                    {"error": f"Target location '{target_code}' does not exist."},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            if target_location.is_transfer_point:
+                return Response(
+                    {"error": "Location A1 is the Transfer Point and cannot be used for static pallet storage."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Check if target location is occupied
+            if hasattr(target_location, 'current_pallet') and target_location.current_pallet is not None and target_location.current_pallet.status == PalletStatus.STORED:
+                return Response(
+                    {"error": f"Target location {target_code} is already occupied by pallet {target_location.current_pallet.pallet_number}."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # 3. Relocate pallet
+            pallet.location = target_location
+            pallet.save(update_fields=['location'])
+
+            # 4. Update shuttle telemetry
+            shuttle = Shuttle.objects.first()
+            if shuttle:
+                shuttle.last_position = target_code
+                shuttle.status = 'IDLE'
+                shuttle.save(update_fields=['last_position', 'status', 'updated_at'])
+
+            # 5. Record audit trail
+            WarehouseAuditLog.objects.create(
+                action='TRANSFER',
+                pallet_number=pallet.pallet_number,
+                location_code=target_code,
+                performed_by=request.user,
+                details=f"Pallet {pallet.pallet_number} ({pallet.product_name}) relocated from {source_location.code} to {target_code} by Admin {request.user.username}."
+            )
+
+        return Response({
+            "message": f"Pallet {pallet.pallet_number} successfully relocated from {source_location.code} to {target_code}.",
+            "pallet": PalletSerializer(pallet).data,
+            "source_location": source_location.code,
+            "target_location": target_location.code
         }, status=status.HTTP_200_OK)
 
 

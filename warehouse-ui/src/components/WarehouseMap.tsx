@@ -282,10 +282,15 @@ export const WarehouseMap: React.FC<WarehouseMapProps> = ({
       {selectedSlot && (
         <PalletDetailModal
           slot={selectedSlot}
+          availableLocations={locations}
           onClose={() => setSelectedSlot(null)}
           onUnloadSuccess={() => {
             setSelectedSlot(null);
             onPalletUnloaded();
+          }}
+          onTransferSuccess={() => {
+            setSelectedSlot(null);
+            onPalletLoaded();
           }}
         />
       )}

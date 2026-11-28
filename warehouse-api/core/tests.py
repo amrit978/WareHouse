@@ -163,3 +163,42 @@ class WarehouseAPITestCase(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.technician_token}')
         response = self.client.get('/api/users/')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_admin_can_transfer_pallet_to_empty_location(self):
+        # Technician loads pallet into B2
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.technician_token}')
+        self.client.post('/api/warehouse/load/', {
+            'pallet_number': 'PAL-MOVE-1',
+            'barcode': 'BC-MOVE-1',
+            'product_name': 'Relocatable Inventory',
+            'quantity': 25,
+            'destination': 'B2'
+        })
+        self.assertTrue(Location.objects.get(code='B2').is_occupied)
+        self.assertFalse(Location.objects.get(code='D4').is_occupied)
+
+        # Admin transfers pallet from B2 to D4
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.admin_token}')
+        response = self.client.post('/api/warehouse/transfer/', {
+            'pallet_number': 'PAL-MOVE-1',
+            'target_location': 'D4'
+        })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(Location.objects.get(code='B2').is_occupied)
+        self.assertTrue(Location.objects.get(code='D4').is_occupied)
+
+    def test_technician_cannot_transfer_pallet(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.technician_token}')
+        response = self.client.post('/api/warehouse/transfer/', {
+            'pallet_number': 'PAL-MOVE-1',
+            'target_location': 'D4'
+        })
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_transfer_to_transfer_point_a1_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.admin_token}')
+        response = self.client.post('/api/warehouse/transfer/', {
+            'pallet_number': 'PAL-MOVE-1',
+            'target_location': 'A1'
+        })
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

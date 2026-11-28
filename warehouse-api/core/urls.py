@@ -8,6 +8,7 @@ from core.views import (
     WarehouseLocationDetailView,
     LoadPalletView,
     UnloadPalletView,
+    TransferPalletView,
     ShuttleStatusView,
     AuditorDashboardView,
     UserManagementViewSet,
@@ -28,6 +29,7 @@ urlpatterns = [
     path('warehouse/locations/<str:code>/', WarehouseLocationDetailView.as_view(), name='warehouse-location-detail'),
     path('warehouse/load/', LoadPalletView.as_view(), name='warehouse-load'),
     path('warehouse/unload/', UnloadPalletView.as_view(), name='warehouse-unload'),
+    path('warehouse/transfer/', TransferPalletView.as_view(), name='warehouse-transfer'),
     path('warehouse/shuttle/', ShuttleStatusView.as_view(), name='warehouse-shuttle'),
     path('warehouse/dashboard/', AuditorDashboardView.as_view(), name='warehouse-dashboard'),
 

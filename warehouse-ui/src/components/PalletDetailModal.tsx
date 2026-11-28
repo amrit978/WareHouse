@@ -11,27 +11,39 @@ import {
   Hash, 
   Barcode, 
   Layers, 
-  AlertTriangle
+  AlertTriangle,
+  ArrowRightLeft
 } from 'lucide-react';
 
 interface PalletDetailModalProps {
   slot: LocationSlot;
+  availableLocations?: LocationSlot[];
   onClose: () => void;
   onUnloadSuccess: () => void;
+  onTransferSuccess?: () => void;
 }
 
 export const PalletDetailModal: React.FC<PalletDetailModalProps> = ({
   slot,
+  availableLocations = [],
   onClose,
   onUnloadSuccess,
+  onTransferSuccess,
 }) => {
-  const { canOperateStock } = useAuth();
+  const { isAdmin, canOperateStock } = useAuth();
   const [isUnloading, setIsUnloading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
   const [confirmUnload, setConfirmUnload] = useState<boolean>(false);
 
+  // Admin Transfer / Relocate State
+  const [targetSlot, setTargetSlot] = useState<string>('');
+  const [isTransferring, setIsTransferring] = useState<boolean>(false);
+  const [transferError, setTransferError] = useState<string>('');
+  const [transferSuccessMsg, setTransferSuccessMsg] = useState<string>('');
+
   const pallet = slot.pallet;
   const isTransfer = slot.is_transfer_point;
+  const emptySlots = availableLocations.filter(l => !l.is_transfer_point && !l.is_occupied && l.code !== slot.code);
 
   const handleUnload = async () => {
     setIsUnloading(true);
@@ -42,6 +54,34 @@ export const PalletDetailModal: React.FC<PalletDetailModalProps> = ({
     } catch (err: any) {
       setError(err.message || 'Failed to unload pallet.');
       setIsUnloading(false);
+    }
+  };
+
+  const handleTransfer = async () => {
+    if (!targetSlot) {
+      setTransferError('Please select an empty destination slot.');
+      return;
+    }
+    if (!pallet) return;
+
+    setIsTransferring(true);
+    setTransferError('');
+    try {
+      await api.transferPallet({
+        pallet_number: pallet.pallet_number,
+        target_location: targetSlot,
+      });
+      setTransferSuccessMsg(`Pallet successfully relocated to Slot ${targetSlot}.`);
+      setTimeout(() => {
+        if (onTransferSuccess) {
+          onTransferSuccess();
+        } else {
+          onUnloadSuccess();
+        }
+      }, 700);
+    } catch (err: any) {
+      setTransferError(err.message || 'Failed to relocate pallet.');
+      setIsTransferring(false);
     }
   };
 
@@ -142,6 +182,65 @@ export const PalletDetailModal: React.FC<PalletDetailModalProps> = ({
                   </span>
                 </div>
               </div>
+
+              {/* Admin Pallet Relocate / Replace Section */}
+              {isAdmin && (
+                <div className="p-3.5 rounded-lg bg-[#141414] border border-[#242424] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white font-mono flex items-center space-x-1.5">
+                      <ArrowRightLeft className="w-3.5 h-3.5 text-[#93C5FD]" />
+                      <span>Admin Relocate / Replace Pallet</span>
+                    </span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#1E293B] text-[#93C5FD]">
+                      ADMIN EXCLUSIVE
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#777777]">
+                    Move this inventory item to any available empty storage coordinate.
+                  </p>
+
+                  {transferError && (
+                    <div className="p-2 rounded bg-[#201012] border border-[#40181C] text-[#F87171] text-[11px]">
+                      {transferError}
+                    </div>
+                  )}
+
+                  {transferSuccessMsg && (
+                    <div className="p-2 rounded bg-[#102416] border border-[#1C4524] text-[#4ADE80] text-[11px]">
+                      ✓ {transferSuccessMsg}
+                    </div>
+                  )}
+
+                  <div className="flex items-center space-x-2">
+                    <select
+                      value={targetSlot}
+                      onChange={e => {
+                        setTargetSlot(e.target.value);
+                        setTransferError('');
+                      }}
+                      className="sirnik-input text-xs py-1.5 flex-1 font-mono"
+                      data-testid="select-transfer-destination"
+                    >
+                      <option value="">Choose empty storage slot...</option>
+                      {emptySlots.map(s => (
+                        <option key={s.code} value={s.code}>
+                          Location {s.code} (Free)
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={handleTransfer}
+                      disabled={isTransferring || !targetSlot}
+                      className="btn-primary py-1.5 px-3 text-xs font-semibold whitespace-nowrap disabled:opacity-50"
+                      data-testid="btn-transfer-pallet"
+                    >
+                      {isTransferring ? 'Relocating...' : 'Relocate'}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* Unload Action */}
               {canOperateStock && (

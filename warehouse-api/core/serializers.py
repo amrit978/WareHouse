@@ -109,6 +109,30 @@ class UnloadPalletSerializer(serializers.Serializer):
         return code
 
 
+class TransferPalletSerializer(serializers.Serializer):
+    """
+    Serializer for relocating an actively stored pallet to an empty destination slot.
+    Exclusive administrative action.
+    """
+    pallet_number = serializers.CharField(max_length=50, required=False)
+    pallet_id = serializers.IntegerField(required=False)
+    target_location = serializers.CharField(max_length=4, required=True)
+
+    def validate_target_location(self, value):
+        code = value.strip().upper()
+        if code == 'A1':
+            raise serializers.ValidationError("Location A1 is the Transfer Point and cannot be used for storage.")
+        valid_cols = {'A', 'B', 'C', 'D', 'E'}
+        if len(code) != 2 or code[0] not in valid_cols or code[1] not in {'1', '2', '3', '4', '5'}:
+            raise serializers.ValidationError(f"'{code}' is not a valid warehouse location. Must be between A1 and E5.")
+        return code
+
+    def validate(self, attrs):
+        if not attrs.get('pallet_number') and not attrs.get('pallet_id'):
+            raise serializers.ValidationError("Either pallet_number or pallet_id must be provided.")
+        return attrs
+
+
 class ShuttleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shuttle

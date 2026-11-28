@@ -115,6 +115,19 @@ class ApiClient {
     return this.handleResponse(res);
   }
 
+  async transferPallet(payload: {
+    pallet_number?: string;
+    pallet_id?: number;
+    target_location: string;
+  }): Promise<{ message: string; pallet: Pallet; source_location: string; target_location: string }> {
+    const res = await fetch(`${API_BASE_URL}/api/warehouse/transfer/`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return this.handleResponse(res);
+  }
+
   async getShuttleStatus(): Promise<Shuttle> {
     const res = await fetch(`${API_BASE_URL}/api/warehouse/shuttle/`, {
       headers: this.getHeaders(),
