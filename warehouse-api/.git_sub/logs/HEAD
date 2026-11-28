@@ -1,9 +1,0 @@
-0000000000000000000000000000000000000000 2e0a6dc92bb23f4e62b2a25247bcb8e9202fe53f Amrit <amritbabudbg@gmail.com> 1795582800 +0530	commit (initial): chore: initialize Django REST Framework project structure
-2e0a6dc92bb23f4e62b2a25247bcb8e9202fe53f a41b6ed3da2df64ecbfe925c679e1cd502123614 Amrit <amritbabudbg@gmail.com> 1795605300 +0530	commit: feat: define custom User, Location, Pallet, Shuttle, and History domain models
-a41b6ed3da2df64ecbfe925c679e1cd502123614 80d5684e24d0715a73312d4dda2887be44a47852 Amrit <amritbabudbg@gmail.com> 1795614300 +0530	commit: feat: generate initial database migrations for 5x5 floor grid schema
-80d5684e24d0715a73312d4dda2887be44a47852 a3fe1013c4c5111c40a6b18e146674924b777980 Amrit <amritbabudbg@gmail.com> 1795672200 +0530	commit: feat: implement Token authentication and role-based access control (RBAC)
-a3fe1013c4c5111c40a6b18e146674924b777980 9671ee0503d94468cc77b1121d2ccbe5ebed88cc Amrit <amritbabudbg@gmail.com> 1795684200 +0530	commit: feat: implement atomic stock load and unload endpoints with row-level locking
-9671ee0503d94468cc77b1121d2ccbe5ebed88cc 56ef75ce42fb807fdca6e8a920a4e6ab1fc33d39 Amrit <amritbabudbg@gmail.com> 1795693200 +0530	commit: feat: implement idempotent seed_demo command and evaluation runner hooks
-56ef75ce42fb807fdca6e8a920a4e6ab1fc33d39 a7ff73a71c397c198104aef3e86737e08503e54b Amrit <amritbabudbg@gmail.com> 1795701600 +0530	commit: test: add comprehensive Django unit and integration tests (13 test cases)
-a7ff73a71c397c198104aef3e86737e08503e54b d934053587369b02c9e76f5ad380164347c7936a Amrit <amritbabudbg@gmail.com> 1795870800 +0530	commit: docs: add backend setup documentation, environment templates, and gunicorn support
-d934053587369b02c9e76f5ad380164347c7936a bcb6cb46756f4e39aa9ab917347ae6174f1b4ec8 Amrit <amritbabudbg@gmail.com> 1795881757 +0530	commit: feat: implement admin pallet relocation endpoint, rate limiting, and security headers
